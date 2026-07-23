@@ -770,6 +770,40 @@ class TestWebhooks:
         assert call_args["method"] == "DELETE"
         assert call_args["url"] == f"{client.base_url}/v1/console/webhooks/wh-1"
 
+    @patch("requests.request")
+    def test_verify_webhook_already_verified(self, mock_request, client):
+        mock_resp = Mock()
+        mock_resp.status_code = 200
+        mock_resp.text = '{"id": "wh-1", "verified": true}'
+        mock_resp.json.return_value = {"id": "wh-1", "verified": True}
+        mock_request.return_value = mock_resp
+
+        result = client.console.webhooks.verify("wh-1")
+
+        call_args = mock_request.call_args[1]
+        assert call_args["method"] == "POST"
+        assert call_args["url"] == f"{client.base_url}/v1/console/webhooks/wh-1/verify"
+        assert call_args["json"] is None
+        assert "sig_payload" in call_args["params"]
+        assert result.id == "wh-1"
+        assert result.verified is True
+
+    @patch("requests.request")
+    def test_verify_webhook_handshake_initiated(self, mock_request, client):
+        mock_resp = Mock()
+        mock_resp.status_code = 202
+        mock_resp.text = '{"id": "wh-1", "verified": false}'
+        mock_resp.json.return_value = {"id": "wh-1", "verified": False}
+        mock_request.return_value = mock_resp
+
+        result = client.console.webhooks.verify("wh-1")
+
+        call_args = mock_request.call_args[1]
+        assert call_args["method"] == "POST"
+        assert call_args["url"] == f"{client.base_url}/v1/console/webhooks/wh-1/verify"
+        assert result.id == "wh-1"
+        assert result.verified is False
+
 
 class TestPassTemplatePairDictAccess:
     def test_bracket_access(self):
@@ -1038,6 +1072,42 @@ class TestCredentialProfiles:
         assert profile.id == "cp-1"
         assert profile.aid == "F0394148000001"
         assert len(profile.keys) == 2
+
+    @patch("requests.request")
+    def test_delete_credential_profile(self, mock_request, client):
+        mock_resp = Mock()
+        mock_resp.status_code = 200
+        mock_resp.text = '{"id": "cp-1", "deactivated": true}'
+        mock_resp.json.return_value = {"id": "cp-1", "deactivated": True}
+        mock_request.return_value = mock_resp
+
+        result = client.console.credential_profiles.delete("cp-1")
+
+        call_args = mock_request.call_args[1]
+        assert call_args["method"] == "DELETE"
+        assert (
+            call_args["url"] == f"{client.base_url}/v1/console/credential-profiles/cp-1"
+        )
+        assert "sig_payload" in call_args["params"]
+        assert result is None
+
+
+class TestDeleteTemplate:
+    @patch("requests.request")
+    def test_delete_template(self, mock_request, client):
+        mock_resp = Mock()
+        mock_resp.status_code = 200
+        mock_resp.text = '{"id": "tmpl-1", "deactivated": true}'
+        mock_resp.json.return_value = {"id": "tmpl-1", "deactivated": True}
+        mock_request.return_value = mock_resp
+
+        result = client.console.delete_template("tmpl-1")
+
+        call_args = mock_request.call_args[1]
+        assert call_args["method"] == "DELETE"
+        assert call_args["url"] == f"{client.base_url}/v1/console/card-templates/tmpl-1"
+        assert "sig_payload" in call_args["params"]
+        assert result is None
 
 
 class TestUpdateTemplateKeywordArg:

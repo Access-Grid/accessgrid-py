@@ -151,6 +151,12 @@ template = client.console.update_template(
 template = client.console.read_template(card_template_id="0xd3adb00b5")
 ```
 
+#### Delete a template
+
+```python
+client.console.delete_template("0xd3adb00b5")
+```
+
 #### Publish a template
 
 ```python
@@ -329,6 +335,12 @@ print(f"Profile created: {profile.id}")
 print(f"AID: {profile.aid}")
 ```
 
+#### Delete a credential profile
+
+```python
+client.console.credential_profiles.delete('cp-1')
+```
+
 ### Webhooks
 
 #### Create a webhook
@@ -357,6 +369,16 @@ for webhook in webhooks:
 
 ```python
 client.console.webhooks.delete('abc123')
+```
+
+#### Verify a webhook
+
+```python
+result = client.console.webhooks.verify('abc123')
+
+print(f"Webhook {result.id} verified: {result.verified}")
+# verified is True when already verified, or False when a verification
+# handshake has just been initiated
 ```
 
 ### HID Organizations
@@ -466,6 +488,7 @@ MIT License - See LICENSE file for details.
 | POST /v1/console/card-templates | `console.create_template()` | Y |
 | PUT /v1/console/card-templates/{id} | `console.update_template()` | Y |
 | GET /v1/console/card-templates/{id} | `console.read_template()` | Y |
+| DELETE /v1/console/card-templates/{id} | `console.delete_template()` | Y |
 | POST /v1/console/card-templates/{id}/publish | `console.publish_template()` | Y |
 | POST /v1/console/card-templates/{id}/smart-tap/reveal | `console.reveal_smart_tap()` | Y |
 | GET /v1/console/card-templates/{id}/logs | `console.get_logs()` / `console.event_log()` | Y |
@@ -478,9 +501,11 @@ MIT License - See LICENSE file for details.
 | PUT /v1/console/landing-pages/{id} | `console.update_landing_page()` | Y |
 | GET /v1/console/credential-profiles | `console.credential_profiles.list()` | Y |
 | POST /v1/console/credential-profiles | `console.credential_profiles.create()` | Y |
+| DELETE /v1/console/credential-profiles/{id} | `console.credential_profiles.delete()` | Y |
 | GET /v1/console/webhooks | `console.webhooks.list()` | Y |
 | POST /v1/console/webhooks | `console.webhooks.create()` | Y |
 | DELETE /v1/console/webhooks/{id} | `console.webhooks.delete()` | Y |
+| POST /v1/console/webhooks/{id}/verify | `console.webhooks.verify()` | Y |
 | POST /v1/console/hid/orgs | `console.hid.orgs.create()` | Y |
 | POST /v1/console/hid/orgs/activate | `console.hid.orgs.activate()` | Y |
 | GET /v1/console/hid/orgs | `console.hid.orgs.list()` | Y |
