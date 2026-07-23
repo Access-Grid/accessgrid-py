@@ -784,7 +784,7 @@ class TestWebhooks:
         assert call_args["method"] == "POST"
         assert call_args["url"] == f"{client.base_url}/v1/console/webhooks/wh-1/verify"
         assert call_args["json"] is None
-        assert "sig_payload" in call_args["params"]
+        assert call_args["params"]["sig_payload"] == '{"id": "wh-1"}'
         assert result.id == "wh-1"
         assert result.verified is True
 
@@ -1088,7 +1088,7 @@ class TestCredentialProfiles:
         assert (
             call_args["url"] == f"{client.base_url}/v1/console/credential-profiles/cp-1"
         )
-        assert "sig_payload" in call_args["params"]
+        assert call_args["params"]["sig_payload"] == '{"id": "cp-1"}'
         assert result is None
 
 
@@ -1106,7 +1106,7 @@ class TestDeleteTemplate:
         call_args = mock_request.call_args[1]
         assert call_args["method"] == "DELETE"
         assert call_args["url"] == f"{client.base_url}/v1/console/card-templates/tmpl-1"
-        assert "sig_payload" in call_args["params"]
+        assert call_args["params"]["sig_payload"] == '{"id": "tmpl-1"}'
         assert result is None
 
 
