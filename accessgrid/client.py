@@ -301,6 +301,20 @@ class Webhook:
         return self.__str__()
 
 
+class WebhookVerification:
+    """Result of a webhook verification request."""
+
+    def __init__(self, data: Dict[str, Any]):
+        self.id = data.get("id")
+        self.verified = data.get("verified")
+
+    def __str__(self) -> str:
+        return f"WebhookVerification(id='{self.id}', verified={self.verified})"
+
+    def __repr__(self) -> str:
+        return self.__str__()
+
+
 class AccessCards:
     def __init__(self, client):
         self._client = client
@@ -464,6 +478,16 @@ class Webhooks:
         """Delete a webhook by ID."""
         self._client._delete(f"/v1/console/webhooks/{webhook_id}")
 
+    def verify(self, webhook_id: str) -> WebhookVerification:
+        """Verify a webhook by ID.
+
+        Returns a ``WebhookVerification`` carrying ``verified``. ``verified`` is
+        ``True`` when the webhook is already verified, or ``False`` when a
+        verification handshake has just been initiated.
+        """
+        response = self._client._post(f"/v1/console/webhooks/{webhook_id}/verify", {})
+        return WebhookVerification(response)
+
 
 class CredentialProfiles:
     def __init__(self, client):
@@ -512,6 +536,10 @@ class CredentialProfiles:
         )
         return [CredentialProfile(self._client, p) for p in profiles]
 
+    def delete(self, credential_profile_id: str) -> None:
+        """Delete a credential profile by ID."""
+        self._client._delete(f"/v1/console/credential-profiles/{credential_profile_id}")
+
 
 class Console:
     def __init__(self, client):
@@ -538,6 +566,10 @@ class Console:
         if "templates" in response:
             return [Template(self._client, item) for item in response["templates"]]
         return Template(self._client, response)
+
+    def delete_template(self, template_id: str) -> None:
+        """Delete a card template by ID."""
+        self._client._delete(f"/v1/console/card-templates/{template_id}")
 
     def publish_template(self, card_template_id: str) -> PublishTemplateResponse:
         """Publish a card template.
@@ -772,7 +804,14 @@ class AccessGrid:
             if len(parts) >= 2:
                 # For actions like unlink/suspend/resume,
                 # get the card ID (second to last part)
-                if parts[-1] in ["suspend", "resume", "unlink", "delete", "publish"]:
+                if parts[-1] in [
+                    "suspend",
+                    "resume",
+                    "unlink",
+                    "delete",
+                    "publish",
+                    "verify",
+                ]:
                     resource_id = parts[-2]
                 else:
                     # Otherwise, the ID is typically the last part of the path
